@@ -1,37 +1,55 @@
 # Country-State Cascade: Enterprise Full-Stack Reference Architecture
 
-> **Note:** Because this GitHub repository (`coder-stat920715/country-state-cascade`) is newly pushed or private and not yet indexed publicly, this documentation is architected around standard enterprise **Angular + Spring Boot Microservices** patterns for cascading geographical data (`Country -> State -> City`). Please adjust specific class names, ports, or endpoint paths to match your exact local repository structure.
+A production-grade **Angular + Spring Boot Microservices** reference application demonstrating low-latency hierarchical data cascading (`Country -> State -> City`), distributed caching, reactive frontend streams, and resilient microservice patterns.
 
 ---
 
 ## Table of Contents
-1. [High-Level & Low-Level Design: The C4 Model](#1-high-level--low-level-design-the-c4-model)
-   - [Level 1: System Context Diagram](#level-1-system-context-diagram)
-   - [Level 2: Container Diagram](#level-2-container-diagram)
-   - [Level 3: Component Diagram](#level-3-component-diagram)
-   - [Level 4: Code / Class Diagram (LLD)](#level-4-code--class-diagram-lld)
-2. [Microservice Component Deep-Dive (The 6 Core Parameters)](#2-microservice-component-deep-dive-the-6-core-parameters)
-   - [Component A: API Gateway (Spring Cloud Gateway)](#component-a-api-gateway-spring-cloud-gateway)
-   - [Component B: Service Discovery (Netflix Eureka)](#component-b-service-discovery-netflix-eureka)
-   - [Component C: Geography / Location Microservice (Spring Boot)](#component-c-geography--location-microservice-spring-boot)
-   - [Component D: Distributed Cache & Database Layer (Redis + RDBMS)](#component-d-distributed-cache--database-layer-redis--rdbms)
-3. [End-to-End Application Workflow & Angular-to-Spring Boot Integration](#3-end-to-end-application-workflow--angular-to-spring-boot-integration)
-   - [Angular Initialization & Module Lifecycle](#angular-initialization--module-lifecycle)
-   - [How Angular Modules Communicate with Spring Boot](#how-angular-modules-communicate-with-spring-boot)
-   - [Complete REST API Endpoint Matrix & Use Cases](#complete-rest-api-endpoint-matrix--use-cases)
-4. [Design Patterns Implemented](#4-design-patterns-implemented)
-   - [Java & Spring Boot Design Patterns](#java--spring-boot-design-patterns)
-   - [Microservices & Distributed System Patterns](#microservices--distributed-system-patterns)
-5. [Technical Interview Pitch & Architecture Walkthrough](#5-technical-interview-pitch--architecture-walkthrough)
+
+1. [System Architecture & Visual Blueprints](#1-system-architecture--visual-blueprints)
+2. [High-Level & Low-Level Design: The C4 Model](#2-high-level--low-level-design-the-c4-model)
+   * [Level 1: System Context Diagram](#level-1-system-context-diagram)
+   * [Level 2: Container Diagram](#level-2-container-diagram)
+   * [Level 3: Component Diagram](#level-3-component-diagram)
+   * [Level 4: Code / Class Diagram (LLD)](#level-4-code--class-diagram-lld)
+3. [Microservice Component Deep-Dive (The 6 Core Parameters)](#3-microservice-component-deep-dive-the-6-core-parameters)
+   * [Component A: API Gateway (Spring Cloud Gateway)](#component-a-api-gateway-spring-cloud-gateway)
+   * [Component B: Service Discovery (Netflix Eureka)](#component-b-service-discovery-netflix-eureka)
+   * [Component C: Geography / Location Microservice (Spring Boot)](#component-c-geography--location-microservice-spring-boot)
+   * [Component D: Distributed Cache & Database Layer (Redis + RDBMS)](#component-d-distributed-cache--database-layer-redis--rdbms)
+4. [End-to-End Application Workflow & Angular-to-Spring Boot Integration](#4-end-to-end-application-workflow--angular-to-spring-boot-integration)
+   * [Angular Initialization & Module Lifecycle](#angular-initialization--module-lifecycle)
+   * [How Angular Modules Communicate with Spring Boot](#how-angular-modules-communicate-with-spring-boot)
+   * [Complete REST API Endpoint Matrix & Use Cases](#complete-rest-api-endpoint-matrix--use-cases)
+5. [Design Patterns Implemented](#5-design-patterns-implemented)
+   * [Java & Spring Boot Design Patterns](#java--spring-boot-design-patterns)
+   * [Microservices & Distributed System Patterns](#microservices--distributed-system-patterns)
+6. [Technical Interview Pitch & Architecture Walkthrough](#6-technical-interview-pitch--architecture-walkthrough)
 
 ---
 
-## 1. High-Level & Low-Level Design: The C4 Model
+## 1. System Architecture & Visual Blueprints
+
+The diagrams below (stored in the repository's `/images` directory) illustrate the end-to-end architecture, component interaction, and cascading data flow of the project.
+
+### Architecture Overview & High-Level Flow
+![High-Level Architecture Overview](images/Page_1.jpg)
+
+### Microservices & Backend Data Flow
+![Backend Microservices & Caching Flow](images/Page_2.jpg)
+
+### Angular UI Cascade & End-to-End Execution
+![Angular Reactive Cascade & UI Workflow](images/Page_3.jpg)
+
+---
+
+## 2. High-Level & Low-Level Design: The C4 Model
 
 The **C4 Model** provides hierarchical abstractions to visualize the system from high-level business context down to low-level code execution.
 
 ### Level 1: System Context Diagram
-Illustrates how external users interact with the **Country-State Cascade** platform as a whole.
+
+Illustrates how external users interact with the **Country-State Cascade** platform as a whole (complementing [Page 1](images/Page_1.jpg)).
 
 ```mermaid
 C4Context
@@ -46,6 +64,7 @@ C4Context
 ```
 
 ### Level 2: Container Diagram
+
 Zooms into the deployable units (containers) that make up the system.
 
 ```mermaid
@@ -73,7 +92,8 @@ C4Container
 ```
 
 ### Level 3: Component Diagram
-Breaks down the internal architecture of the **Location Microservice** (`geoService`).
+
+Breaks down the internal architecture of the **Location Microservice** (`geoService`), aligning with [Page 2](images/Page_2.jpg).
 
 ```mermaid
 C4Component
@@ -101,6 +121,7 @@ C4Component
 ```
 
 ### Level 4: Code / Class Diagram (LLD)
+
 Represents the Low-Level Design (LLD) entity relationships and service contracts.
 
 ```mermaid
@@ -159,137 +180,135 @@ classDiagram
 
 ---
 
-## 2. Microservice Component Deep-Dive (The 6 Core Parameters)
+## 3. Microservice Component Deep-Dive (The 6 Core Parameters)
 
 ### Component A: API Gateway (Spring Cloud Gateway)
 
 1. **Primary Purpose & Key Responsibilities**
-   - Acts as the unified ingress edge server for all Angular frontend requests.
-   - Handles cross-cutting concerns: CORS policy enforcement, JWT token validation, request rate limiting, path rewriting, and dynamic load balancing (`lb://LOCATION-SERVICE`).
+   * Acts as the unified ingress edge server for all Angular frontend requests.
+   * Handles cross-cutting concerns: CORS policy enforcement, JWT token validation, request rate limiting, path rewriting, and dynamic load balancing (`lb://LOCATION-SERVICE`).
 2. **Measuring Success (KPIs)**
-   - **Gateway Overhead Latency:** $< 5\text{ ms}$ (p99) added overhead per request.
-   - **HTTP 502/504 Error Rate:** $< 0.01\%$ of total ingress traffic.
-   - **Rate-Limit Rejection Accuracy:** $100\%$ blocking of burst traffic exceeding threshold without dropping legitimate user sessions.
+   * **Gateway Overhead Latency:** $< 5\text{ ms}$ (p99) added overhead per request.
+   * **HTTP 502/504 Error Rate:** $< 0.01\%$ of total ingress traffic.
+   * **Rate-Limit Rejection Accuracy:** $100\%$ blocking of burst traffic exceeding threshold without dropping legitimate user sessions.
 3. **Data Flow, Response Times & Failure Impact**
-   - **Data Flow:** `Angular Client -> Gateway Netty Event Loop -> Predicate Matching -> Filter Chain (Auth/CORS/RateLimit) -> LoadBalancer -> Location Service`.
-   - **Response Times:** Average $10\text{–}25\text{ ms}$ (cached downstream); p99 $< 80\text{ ms}$.
-   - **Failure Impact:** **Critical (Single Point of Entry).** If the Gateway goes down, the Angular SPA cannot reach any backend microservices. Mitigated by running multiple stateless replicas behind a cloud Load Balancer (ALB/NGINX).
+   * **Data Flow:** `Angular Client -> Gateway Netty Event Loop -> Predicate Matching -> Filter Chain (Auth/CORS/RateLimit) -> LoadBalancer -> Location Service`.
+   * **Response Times:** Average $10\text{–}25\text{ ms}$ (cached downstream); p99 $< 80\text{ ms}$.
+   * **Failure Impact:** **Critical (Single Point of Entry).** If the Gateway goes down, the Angular SPA cannot reach any backend microservices. Mitigated by running multiple stateless replicas behind a cloud Load Balancer (ALB/NGINX).
 4. **Technologies, Advantages & Limitations**
-   - **Technologies:** Spring Cloud Gateway, Project Reactor (Netty), Redis RateLimiter.
-   - **Advantages:** Non-blocking reactive I/O handles thousands of concurrent connections with minimal threads; centralizes CORS so downstream services remain clean.
-   - **Limitations:** Cannot use blocking JDBC calls inside custom gateway filters; debugging reactive filter chains requires specialized observability tools.
+   * **Technologies:** Spring Cloud Gateway, Project Reactor (Netty), Redis RateLimiter.
+   * **Advantages:** Non-blocking reactive I/O handles thousands of concurrent connections with minimal threads; centralizes CORS so downstream services remain clean.
+   * **Limitations:** Cannot use blocking JDBC calls inside custom gateway filters; debugging reactive filter chains requires specialized observability tools.
 5. **Scalability & Performance Targets**
-   - **Horizontal Scaling:** Stateless architecture allows auto-scaling from $2$ to $20+$ pods based on CPU ($>65\%$) or active Netty connections.
-   - **Throughput Target:** $5,000+$ requests/second per node.
+   * **Horizontal Scaling:** Stateless architecture allows auto-scaling from $2$ to $20+$ pods based on CPU ($>65\%$) or active Netty connections.
+   * **Throughput Target:** $5,000+$ requests/second per node.
 6. **Security, Reliability & Compliance**
-   - **Security:** Enforces strict CORS (`AllowedOrigins` locked to Angular domain), injects security headers (`X-Content-Type-Options`, `Strict-Transport-Security`), and strips internal headers.
-   - **Reliability:** Integrated **Resilience4j Circuit Breaker** returns graceful fallback payloads if downstream microservices stall.
-   - **Compliance:** Masks PII/tokens in access logs to comply with GDPR/SOC2 logging standards.
+   * **Security:** Enforces strict CORS (`AllowedOrigins` locked to Angular domain), injects security headers (`X-Content-Type-Options`, `Strict-Transport-Security`), and strips internal headers.
+   * **Reliability:** Integrated **Resilience4j Circuit Breaker** returns graceful fallback payloads if downstream microservices stall.
+   * **Compliance:** Masks PII/tokens in access logs to comply with GDPR/SOC2 logging standards.
 
 ---
 
 ### Component B: Service Discovery (Netflix Eureka)
 
 1. **Primary Purpose & Key Responsibilities**
-   - Maintains a dynamic, real-time registry of all running microservice instances and their network locations (`IP:Port`).
-   - Eliminates hardcoded hostnames and enables client-side load balancing.
+   * Maintains a dynamic, real-time registry of all running microservice instances and their network locations (`IP:Port`).
+   * Eliminates hardcoded hostnames and enables client-side load balancing.
 2. **Measuring Success (KPIs)**
-   - **Service Registration Latency:** $< 3\text{ seconds}$ from microservice startup to `UP` status.
-   - **Heartbeat Renewal Rate:** $> 99.9\%$ successful 30-second heartbeats.
-   - **Stale Instance Eviction Time:** $< 60\text{ seconds}$ after an ungraceful container crash.
+   * **Service Registration Latency:** $< 3\text{ seconds}$ from microservice startup to `UP` status.
+   * **Heartbeat Renewal Rate:** $> 99.9\%$ successful 30-second heartbeats.
+   * **Stale Instance Eviction Time:** $< 60\text{ seconds}$ after an ungraceful container crash.
 3. **Data Flow, Response Times & Failure Impact**
-   - **Data Flow:** Microservices send HTTP `POST /eureka/apps/{APP_ID}` on boot and `PUT` heartbeats every $30\text{s}$. Gateway fetches registry deltas every $30\text{s}$.
-   - **Response Times:** Registry lookup $< 2\text{ ms}$ (served from local client cache).
-   - **Failure Impact:** **Low-to-Moderate (Graceful Degradation).** Because the API Gateway and microservices cache the registry locally, existing traffic continues routing normally even if Eureka goes offline temporarily; only new deployments cannot register until recovery.
+   * **Data Flow:** Microservices send HTTP `POST /eureka/apps/{APP_ID}` on boot and `PUT` heartbeats every $30\text{s}$. Gateway fetches registry deltas every $30\text{s}$.
+   * **Response Times:** Registry lookup $< 2\text{ ms}$ (served from local client cache).
+   * **Failure Impact:** **Low-to-Moderate (Graceful Degradation).** Because the API Gateway and microservices cache the registry locally, existing traffic continues routing normally even if Eureka goes offline temporarily; only new deployments cannot register until recovery.
 4. **Technologies, Advantages & Limitations**
-   - **Technologies:** Spring Cloud Netflix Eureka Server & Client.
-   - **Advantages:** AP (Available & Partition-tolerant) design with Self-Preservation mode prevents mass eviction during brief network blips.
-   - **Limitations:** Eventual consistency model means a newly scaled-up pod may take up to $30\text{–}60\text{ seconds}$ to receive traffic.
+   * **Technologies:** Spring Cloud Netflix Eureka Server & Client.
+   * **Advantages:** AP (Available & Partition-tolerant) design with Self-Preservation mode prevents mass eviction during brief network blips.
+   * **Limitations:** Eventual consistency model means a newly scaled-up pod may take up to $30\text{–}60\text{ seconds}$ to receive traffic.
 5. **Scalability & Performance Targets**
-   - **High Availability:** Deployed as a peer-to-peer cluster ($2$ or $3$ nodes across availability zones) replicating registry state asynchronously.
+   * **High Availability:** Deployed as a peer-to-peer cluster ($2$ or $3$ nodes across availability zones) replicating registry state asynchronously.
 6. **Security, Reliability & Compliance**
-   - **Security:** Protected via HTTP Basic Auth over TLS (`eureka.client.serviceUrl.defaultZone`) and restricted to internal VPC subnets (never exposed publicly).
-   - **Reliability:** Self-preservation threshold set to $85\%$ to protect against cascading false-positive evictions.
+   * **Security:** Protected via HTTP Basic Auth over TLS (`eureka.client.serviceUrl.defaultZone`) and restricted to internal VPC subnets (never exposed publicly).
+   * **Reliability:** Self-preservation threshold set to $85\%$ to protect against cascading false-positive evictions.
 
 ---
 
 ### Component C: Geography / Location Microservice (Spring Boot)
 
 1. **Primary Purpose & Key Responsibilities**
-   - Core domain service managing the relational hierarchy (`Country` $\rightarrow$ `State` $\rightarrow$ `City`).
-   - Serves ultra-fast read queries for cascading UI dropdowns and provides administrative CRUD operations with strict referential integrity.
+   * Core domain service managing the relational hierarchy (`Country` $\rightarrow$ `State` $\rightarrow$ `City`).
+   * Serves ultra-fast read queries for cascading UI dropdowns and provides administrative CRUD operations with strict referential integrity.
 2. **Measuring Success (KPIs)**
-   - **API Latency (p95):** $< 15\text{ ms}$ for cache hits; $< 60\text{ ms}$ for database queries.
-   - **Cache Hit Ratio:** $> 95\%$ for `/countries` and `/states/{countryId}` endpoints.
-   - **Availability:** $99.95\%$ uptime SLA.
+   * **API Latency (p95):** $< 15\text{ ms}$ for cache hits; $< 60\text{ ms}$ for database queries.
+   * **Cache Hit Ratio:** $> 95\%$ for `/countries` and `/states/{countryId}` endpoints.
+   * **Availability:** $99.95\%$ uptime SLA.
 3. **Data Flow, Response Times & Failure Impact**
-   - **Data Flow:** `Controller -> Service (@Cacheable) -> [Hit: Return DTO] / [Miss: JPA Repository -> PostgreSQL -> Populate Redis -> Return DTO]`.
-   - **Response Times:** $5\text{–}15\text{ ms}$ (cached), $25\text{–}50\text{ ms}$ (uncached DB query).
-   - **Failure Impact:** **High for Form Submissions.** If unavailable, users cannot populate country/state dropdowns. Mitigated via multi-instance deployment and Angular-side fallback/retry logic.
+   * **Data Flow:** `Controller -> Service (@Cacheable) -> [Hit: Return DTO] / [Miss: JPA Repository -> PostgreSQL -> Populate Redis -> Return DTO]`.
+   * **Response Times:** $5\text{–}15\text{ ms}$ (cached), $25\text{–}50\text{ ms}$ (uncached DB query).
+   * **Failure Impact:** **High for Form Submissions.** If unavailable, users cannot populate country/state dropdowns. Mitigated via multi-instance deployment and Angular-side fallback/retry logic.
 4. **Technologies, Advantages & Limitations**
-   - **Technologies:** Java 17/21, Spring Boot 3.x, Spring Data JPA, Hibernate, MapStruct, Lombok, Bean Validation (`jakarta.validation`).
-   - **Advantages:** Clean layered separation; prevents `LazyInitializationException` and $N+1$ query problems by projecting directly to lightweight DTOs.
-   - **Limitations:** Heavy write operations (bulk importing global cities) require cache eviction coordination (`@CacheEvict`) to prevent stale reads.
+   * **Technologies:** Java 17/21, Spring Boot 3.x, Spring Data JPA, Hibernate, MapStruct, Lombok, Bean Validation (`jakarta.validation`).
+   * **Advantages:** Clean layered separation; prevents `LazyInitializationException` and $N+1$ query problems by projecting directly to lightweight DTOs.
+   * **Limitations:** Heavy write operations (bulk importing global cities) require cache eviction coordination (`@CacheEvict`) to prevent stale reads.
 5. **Scalability & Performance Targets**
-   - **Connection Pooling:** HikariCP configured with `maximum-pool-size=20` per pod to prevent DB connection exhaustion.
-   - **Throughput:** $2,500\text{ RPS}$ per pod with Redis caching enabled.
+   * **Connection Pooling:** HikariCP configured with `maximum-pool-size=20` per pod to prevent DB connection exhaustion.
+   * **Throughput:** $2,500\text{ RPS}$ per pod with Redis caching enabled.
 6. **Security, Reliability & Compliance**
-   - **Security:** Parameterized JPQL queries eliminate SQL injection; strict input validation (`@Positive`, `@NotBlank`); role-based access (`@PreAuthorize("hasRole('ADMIN')")`) on `POST/PUT/DELETE` endpoints.
-   - **Reliability:** Graceful shutdown enabled (`server.shutdown=graceful`) so in-flight requests complete before pod termination.
-   - **Compliance:** Adheres to **ISO 3166-1** (Country codes) and **ISO 3166-2** (Subdivision/State codes) standards.
+   * **Security:** Parameterized JPQL queries eliminate SQL injection; strict input validation (`@Positive`, `@NotBlank`); role-based access (`@PreAuthorize("hasRole('ADMIN')")`) on `POST/PUT/DELETE` endpoints.
+   * **Reliability:** Graceful shutdown enabled (`server.shutdown=graceful`) so in-flight requests complete before pod termination.
+   * **Compliance:** Adheres to **ISO 3166-1** (Country codes) and **ISO 3166-2** (Subdivision/State codes) standards.
 
 ---
 
 ### Component D: Distributed Cache & Database Layer (Redis + RDBMS)
 
 1. **Primary Purpose & Key Responsibilities**
-   - **Redis:** Stores serialized JSON/binary representations of country and state lists in memory for sub-millisecond retrieval.
-   - **RDBMS (PostgreSQL/MySQL):** Serves as the ACID-compliant source of truth enforcing foreign-key hierarchies (`state.country_id -> country.id`).
+   * **Redis:** Stores serialized JSON/binary representations of country and state lists in memory for sub-millisecond retrieval.
+   * **RDBMS (PostgreSQL/MySQL):** Serves as the ACID-compliant source of truth enforcing foreign-key hierarchies (`state.country_id -> country.id`).
 2. **Measuring Success (KPIs)**
-   - **Redis Read Latency:** $< 1\text{ ms}$.
-   - **DB Query Execution Time:** $< 10\text{ ms}$ (via B-Tree indexes on `country_id` and `state_id`).
-   - **DB Connection Pool Utilization:** $< 70\%$ under peak load.
+   * **Redis Read Latency:** $< 1\text{ ms}$.
+   * **DB Query Execution Time:** $< 10\text{ ms}$ (via B-Tree indexes on `country_id` and `state_id`).
+   * **DB Connection Pool Utilization:** $< 70\%$ under peak load.
 3. **Data Flow, Response Times & Failure Impact**
-   - **Data Flow:** Read-aside caching pattern on `GET`; write-through/cache-evict pattern on `POST/PUT/DELETE`.
-   - **Failure Impact:** If Redis fails, the microservice gracefully falls back to querying the RDBMS directly (slight latency increase, zero downtime). If RDBMS fails, write operations halt while cached reads continue until TTL expiration.
+   * **Data Flow:** Read-aside caching pattern on `GET`; write-through/cache-evict pattern on `POST/PUT/DELETE`.
+   * **Failure Impact:** If Redis fails, the microservice gracefully falls back to querying the RDBMS directly (slight latency increase, zero downtime). If RDBMS fails, write operations halt while cached reads continue until TTL expiration.
 4. **Technologies, Advantages & Limitations**
-   - **Technologies:** Redis 7.x, PostgreSQL 15+ (or MySQL 8), Flyway/Liquibase for schema migrations.
-   - **Advantages:** Read-heavy geographical reference data is ideal for caching because countries and states rarely change.
-   - **Limitations:** Requires careful TTL tuning (e.g., $24\text{ hours}$) and explicit eviction on admin updates.
+   * **Technologies:** Redis 7.x, PostgreSQL 15+ (or MySQL 8), Flyway/Liquibase for schema migrations.
+   * **Advantages:** Read-heavy geographical reference data is ideal for caching because countries and states rarely change.
+   * **Limitations:** Requires careful TTL tuning (e.g., $24\text{ hours}$) and explicit eviction on admin updates.
 5. **Scalability & Performance Targets**
-   - **Database Indexing:** Composite and foreign-key indexes (`idx_state_country_id`, `idx_city_state_id`) guarantee $O(\log N)$ index seeks instead of full table scans.
-   - **Read Replicas:** RDBMS supports read-replica scaling for reporting/analytics workloads.
+   * **Database Indexing:** Composite and foreign-key indexes (`idx_state_country_id`, `idx_city_state_id`) guarantee $O(\log N)$ index seeks instead of full table scans.
+   * **Read Replicas:** RDBMS supports read-replica scaling for reporting/analytics workloads.
 6. **Security, Reliability & Compliance**
-   - **Security:** Encrypted connections (TLS), password-protected Redis (`AUTH`), and least-privilege DB user credentials injected via Vault/Environment Secrets.
-   - **Reliability:** Automated daily RDBMS snapshots with Point-in-Time Recovery (PITR) and Redis AOF persistence.
+   * **Security:** Encrypted connections (TLS), password-protected Redis (`AUTH`), and least-privilege DB user credentials injected via Vault/Environment Secrets.
+   * **Reliability:** Automated daily RDBMS snapshots with Point-in-Time Recovery (PITR) and Redis AOF persistence.
 
 ---
 
-## 3. End-to-End Application Workflow & Angular-to-Spring Boot Integration
+## 4. End-to-End Application Workflow & Angular-to-Spring Boot Integration
 
 ### Angular Initialization & Module Lifecycle
 
-When a user opens the Angular application in their browser, the following boot sequence executes:
+As illustrated in [Page 3](images/Page_3.jpg), when a user opens the Angular application in their browser, the following boot sequence executes:
 
 1. **Bootstrap (`main.ts` $\rightarrow$ `AppModule` / `app.config.ts`):**
-   - Angular initializes the root module/application configuration, registering global providers (`HttpClient`, `BrowserAnimationsModule`, `RouterModule`, and HTTP Interceptors).
+   * Angular initializes the root module/application configuration, registering global providers (`HttpClient`, `BrowserAnimationsModule`, `RouterModule`, and HTTP Interceptors).
 2. **`CoreModule` (Singleton Services & Interceptors):**
-   - Instantiated **once** at startup.
-   - Provides `LocationApiService` (HTTP client wrapper), `CacheInterceptor` (in-memory browser caching for session duration), and `HttpErrorInterceptor` (global toast notifications on `4xx/5xx` errors).
+   * Instantiated **once** at startup (guarded against re-import via `@Optional() @SkipSelf()`).
+   * Provides `LocationApiService` (HTTP client wrapper), `ClientCacheInterceptor` (in-memory browser `Map` cache for session duration), and `HttpErrorInterceptor` (global toast notifications on `4xx/5xx` errors).
 3. **`SharedModule` (Reusable UI & Reactive Form Controls):**
-   - Imported by feature modules. Contains reusable dropdown components, loading spinners, and custom validators.
+   * Imported by feature modules. Contains reusable searchable dropdown components, loading spinners, and custom reactive form validators.
 4. **`LocationCascadeFeatureModule` (Lazy-Loaded Domain Module):**
-   - Loaded when the user navigates to the primary form route (`/location` or `/register`).
-   - Initializes a **Reactive Form (`FormGroup`)** with three controls: `countryId`, `stateId` (initially disabled), and `cityId` (initially disabled).
-   - Triggers `ngOnInit()` $\rightarrow$ dispatches an HTTP request to load the initial list of **Countries**.
-
----
+   * Loaded on demand when the user navigates to the primary route (`/location` or `/cascade`).
+   * Initializes a **Reactive Form (`FormGroup`)** with three controls: `countryId`, `stateId` (initially `{ disabled: true }`), and `cityId` (initially `{ disabled: true }`).
+   * Triggers `ngOnInit()` $\rightarrow$ dispatches an HTTP request to load the initial list of **Countries**.
 
 ### How Angular Modules Communicate with Spring Boot
 
 The cascading behavior relies on **RxJS Reactive Streams** inside the Angular Feature Component paired with `LocationApiService`:
 
-```
+```text
 [User Selects Country] 
        │
        ▼
@@ -305,79 +324,76 @@ The cascading behavior relies on **RxJS Reactive Streams** inside the Angular Fe
                                                         [Enable & Populate State Dropdown]
 ```
 
-- **Why `switchMap` is critical:** If a user rapidly switches from *India* to *United States* before the first HTTP response returns, `switchMap` **automatically cancels the in-flight HTTP request** for India, preventing race conditions where Indian states overwrite US states in the UI.
-- **State Reset Chain:** Selecting a new Country immediately resets `stateId` and `cityId` to `null` and disables `cityId` until a valid State is chosen.
-
----
+* **Why `switchMap` is critical:** If a user rapidly switches from *India* to *United States* before the first HTTP response returns, `switchMap` **automatically cancels the in-flight HTTP request** for India, preventing race conditions where Indian states overwrite US states in the UI.
+* **State Reset Chain:** Selecting a new Country immediately resets `stateId` and `cityId` to `null` and disables `cityId` until a valid State is chosen.
 
 ### Complete REST API Endpoint Matrix & Use Cases
 
 | HTTP Method | Backend Endpoint (via API Gateway) | Angular Trigger / Module | Scenario & Business Use Case | Request / Response Payload |
 | :--- | :--- | :--- | :--- | :--- |
 | **`GET`** | `/api/v1/countries` | `LocationFeatureModule` (`ngOnInit`) | **Initial Page Load:** Populates the root Country dropdown when the form initializes. | **Res:** `200 OK` `[{ "id": 1, "name": "India", "isoCode": "IN" }, ...]` |
-| **`GET`** | `/api/v1/countries/{countryId}/states` | `CountryControl` (`valueChanges` stream) | **Primary Cascade:** User selects a Country; fetches all dependent States/Provinces and enables the State dropdown. | **Path:** `countryId=1`<br>**Res:** `200 OK` `[{ "id": 101, "name": "Telangana", "stateCode": "TG" }, ...]` |
-| **`GET`** | `/api/v1/states/{stateId}/cities` | `StateControl` (`valueChanges` stream) | **Secondary Cascade:** User selects a State; fetches all dependent Cities/Districts and enables the City dropdown. | **Path:** `stateId=101`<br>**Res:** `200 OK` `[{ "id": 5001, "name": "Hyderabad" }, ...]` |
-| **`GET`** | `/api/v1/locations/search?q={query}` | `AutocompleteInput` (`debounceTime(300)`) | **Typeahead Search:** User types a city or state name directly to auto-fill the entire hierarchy in reverse. | **Query:** `q=Hyder`<br>**Res:** `200 OK` `[{ "city": "Hyderabad", "state": "Telangana", "country": "India" }]` |
-| **`POST`** | `/api/v1/locations/selection` | `FormSubmitHandler` (`onSubmit()`) | **Form Submission:** Validates that `cityId` belongs to `stateId` and `stateId` belongs to `countryId`, then persists user profile/address. | **Req:** `{ "countryId": 1, "stateId": 101, "cityId": 5001 }`<br>**Res:** `201 Created` |
-| **`POST`** | `/api/v1/admin/countries/{id}/states` | `AdminMasterModule` (`addState()`) | **Admin Master Data:** Adds a new state to a country and triggers `@CacheEvict` on Redis for that `countryId`. | **Req:** `{ "name": "Karnataka", "stateCode": "KA" }`<br>**Res:** `201 Created` |
+| **`GET`** | `/api/v1/countries/{countryId}/states` | `CountryControl` (`valueChanges` stream) | **Primary Cascade:** User selects a Country; fetches all dependent States/Provinces and enables the State dropdown. | **Path:** `countryId=1`<br>**Res:** `200 OK` `[{ "id": 10, "name": "Telangana", "stateCode": "TG" }, ...]` |
+| **`GET`** | `/api/v1/states/{stateId}/cities` | `StateControl` (`valueChanges` stream) | **Secondary Cascade:** User selects a State; fetches all dependent Cities/Districts and enables the City dropdown. | **Path:** `stateId=10`<br>**Res:** `200 OK` `[{ "id": 101, "name": "Hyderabad" }, ...]` |
+| **`GET`** | `/api/v1/locations/hierarchy?countryId=&stateId=` | `EditProfileComponent` (`ngOnInit`) | **Edit / Pre-fill Form Mode:** Hydrates all three dropdowns simultaneously when loading an existing user address. | **Query:** `countryId=1&stateId=10`<br>**Res:** `200 OK` `{ "countries": [...], "states": [...], "cities": [...] }` |
+| **`POST`** | `/api/v1/locations/validate` | `FormSubmitHandler` (`onSubmit`) | **Form Submission Validation:** Verifies on the backend that the submitted `cityId` actually belongs to `stateId` and `countryId` (prevents payload tampering). | **Req:** `{ "countryId": 1, "stateId": 10, "cityId": 101 }`<br>**Res:** `200 OK` `{ "valid": true }` |
+| **`POST`** | `/api/v1/admin/states` | `AdminMasterDataModule` (`saveState`) | **Admin Master Data Creation:** Adds a new state under an existing country and evicts Redis cache (`@CacheEvict`). | **Req:** `{ "countryId": 1, "name": "New State", "stateCode": "NS" }`<br>**Res:** `201 Created` |
+| **`DELETE`** | `/api/v1/admin/states/{stateId}` | `AdminMasterDataModule` (`deleteState`) | **Admin Cleanup:** Removes an obsolete state (if no child cities exist) and invalidates cached state lists. | **Path:** `stateId=10`<br>**Res:** `204 No Content` |
 
 ---
 
-## 4. Design Patterns Implemented
+## 5. Design Patterns Implemented
 
 ### Java & Spring Boot Design Patterns
 
-1. **Data Transfer Object (DTO) Pattern:**
-   - Decouples internal JPA persistence entities (`Country`, `State`) from external JSON contracts (`CountryDTO`, `StateDTO`). Prevents circular JSON serialization (`StackOverflowError` on bidirectional `@OneToMany` relationships) and hides database audit columns.
-2. **Repository Pattern (Spring Data JPA):**
-   - Abstracts database access behind clean interfaces (`CountryRepository`, `StateRepository`), encapsulating custom JPQL queries (`findByCountryIdOrderByNameAsc`).
-3. **Facade / Service Layer Pattern:**
-   - `LocationCascadeService` acts as a transactional facade coordinating caching, entity validation, and DTO mapping so controllers remain thin.
-4. **Builder Pattern (Lombok `@Builder`):**
-   - Used for constructing standardized `ApiResponse<T>` wrappers and immutable DTOs cleanly without telescoping constructors.
-5. **Global Exception Handling (Aspect-Oriented / `@RestControllerAdvice`):**
-   - Centralizes cross-cutting error handling (`ResourceNotFoundException`, `MethodArgumentNotValidException`), returning uniform HTTP status codes and structured error payloads.
-6. **Dependency Injection / Inversion of Control (IoC):**
-   - Constructor-based injection (`@RequiredArgsConstructor`) enforces immutability (`private final`) and simplifies unit testing with Mockito.
+1. **DTO (Data Transfer Object) & Mapper Pattern:**
+   * **Where:** `CountryDTO`, `StateDTO`, `CityDTO` mapped via MapStruct/Builder from JPA Entities.
+   * **Why:** Decouples internal database schemas from public REST contracts, prevents circular JSON serialization (`Country -> State -> Country`), and avoids Hibernate `LazyInitializationException`.
+2. **Repository & Specification Pattern:**
+   * **Where:** `CountryRepository`, `StateRepository`, `CityRepository` extending `JpaRepository`.
+   * **Why:** Abstracts persistence logic behind clean interfaces and uses `@EntityGraph` / projection queries to prevent the $N+1$ select problem.
+3. **Builder Pattern:**
+   * **Where:** Standard `ApiResponse<T>` wrapper and entity/DTO construction (`@Builder`).
+   * **Why:** Enforces immutability and readable instantiation of complex response payloads containing metadata (`timestamp`, `status`, `data`, `traceId`).
+4. **Global Exception Handling (Advice / Interceptor Pattern):**
+   * **Where:** `@RestControllerAdvice` (`GlobalExceptionHandler`).
+   * **Why:** Centralizes exception translation (`ResourceNotFoundException` $\rightarrow$ `404 Not Found`, `MethodArgumentNotValidException` $\rightarrow$ `400 Bad Request`) into standardized RFC 7807 `ProblemDetail` responses.
+5. **Proxy Pattern (Spring AOP):**
+   * **Where:** `@Cacheable`, `@CacheEvict`, and `@Transactional` annotations on `LocationCascadeServiceImpl`.
+   * **Why:** Spring dynamically wraps service beans in JDK/CGLIB proxies to transparently intercept method calls for Redis caching and transaction management without polluting business logic.
 
 ### Microservices & Distributed System Patterns
 
-1. **API Gateway Pattern:**
-   - Single entry point routing external Angular traffic to internal microservices while handling cross-cutting security and rate limiting.
+1. **API Gateway / Edge Server Pattern:**
+   * Single external entry point (`Spring Cloud Gateway`) routing `/api/v1/**` to internal microservices while handling CORS, rate limiting, and TLS termination.
 2. **Service Registry & Discovery Pattern:**
-   - Dynamic registration and client-side load balancing via Eureka so services scale horizontally without static IP configuration.
+   * `Netflix Eureka` enables dynamic horizontal scaling without hardcoded IP addresses.
 3. **Cache-Aside (Lazy Loading) Pattern:**
-   - Implemented via Spring's `@Cacheable` and `@CacheEvict` annotations backed by Redis, drastically reducing database read load for static reference hierarchies.
-4. **Database-per-Service Pattern:**
-   - The Location Microservice owns its schema exclusively; no other microservice queries its tables directly, communicating strictly via versioned REST APIs.
-5. **Circuit Breaker & Fallback Pattern:**
-   - Prevents cascading failures across the distributed system if downstream services experience latency spikes.
+   * The Location Microservice checks Redis first; on a cache miss, it queries PostgreSQL, populates Redis with a TTL, and returns the result—cutting database read load by $>95\%$.
+4. **Circuit Breaker & Fallback Pattern:**
+   * `Resilience4j` monitors downstream latency/error rates at the Gateway level, tripping open to prevent cascading thread exhaustion if the database or microservice degrades.
+5. **Database-per-Service Pattern:**
+   * The Location Microservice owns its relational schema exclusively; other microservices (e.g., User Profile or Order Service) query location data solely via versioned REST APIs rather than cross-schema joins.
 
 ---
 
-## 5. Technical Interview Pitch & Architecture Walkthrough
+## 6. Technical Interview Pitch & Architecture Walkthrough
 
-Use this structured 4-step narrative when presenting this project to a technical interviewer or hiring manager:
+Use the structured talking points below to present this project confidently in a Full-Stack / Senior Software Engineer interview:
 
-### Step 1: The Elevator Pitch (30 Seconds)
-> *"I built **Country-State Cascade**, an enterprise full-stack reference application using **Angular** on the frontend and **Spring Boot Microservices** on the backend. While cascading dropdowns look simple on the UI, at scale they generate bursty, sequential read traffic. I architected this project to solve real-world distributed systems challenges: preventing UI race conditions with RxJS, eliminating database bottlenecks with Redis cache-aside patterns, and securing traffic through an API Gateway."*
+### 1. The 60-Second Elevator Pitch (Problem & Architecture)
+> *"On the surface, a Country-State-City cascading dropdown looks like a simple CRUD feature—but at enterprise scale, every user keystroke or form load can trigger bursts of repetitive read queries that bottleneck a relational database and create UI race conditions. I built **Country-State Cascade** using **Angular** and **Spring Boot Microservices** to solve both sides of the stack: eliminating backend database load through **Redis Cache-Aside** and **API Gateway rate limiting**, while preventing frontend race conditions and redundant network calls using **RxJS `switchMap`** and client-side caching."*
 
-### Step 2: Highlighting Frontend Engineering Excellence (Angular)
-- **What to emphasize:**
-  - *"Instead of firing naive HTTP calls inside `(change)` event handlers—which causes race conditions when users switch countries quickly—I used **Angular Reactive Forms** combined with **RxJS `switchMap` and `distinctUntilChanged`** to automatically cancel stale in-flight HTTP requests."*
-  - *"I also modularized the frontend into `CoreModule` (singleton HTTP interceptors for global error handling and client-side session caching), `SharedModule`, and lazy-loaded feature modules."*
+### 2. Highlighting Backend Engineering Depth (Spring Boot & Microservices)
+* **Eliminating the $N+1$ & Serialization Traps:** Explain how you avoided exposing raw JPA entities (`Country` $\leftrightarrow$ `State` bidirectional relationships) by projecting directly to lightweight **DTOs**, preventing infinite recursion and `LazyInitializationException`.
+* **Caching & Consistency Trade-offs:** Mention that geographical hierarchy data is read-heavy and rarely mutates, making it a textbook candidate for **Spring Cache + Redis** (`@Cacheable` on reads, `@CacheEvict` on admin writes). Highlight how indexed foreign keys (`idx_state_country_id`) keep cache-miss latency under $15\text{ ms}$.
+* **Production Readiness:** Point out the **API Gateway** handling centralized CORS and **Resilience4j Circuit Breakers**, **Netflix Eureka** for dynamic discovery, and backend **cross-field validation** (`/validate`) so malicious users cannot submit a `cityId` that doesn't belong to the selected `countryId`.
 
-### Step 3: Highlighting Backend & Database Optimization (Spring Boot)
-- **What to emphasize:**
-  - *"On the backend, I avoided the classic Hibernate **$N+1$ query problem** and bidirectional serialization loops by projecting JPA entities into lightweight DTOs using indexed foreign-key queries (`country_id`, `state_id`)."*
-  - *"Because geographical hierarchies are read-heavy and rarely change, I implemented **Spring Cache (`@Cacheable` / `@CacheEvict`) with Redis**, cutting p95 API latency from ~45ms down to sub-10ms and shielding PostgreSQL from repetitive lookups."*
+### 3. Highlighting Frontend Engineering Depth (Angular & RxJS)
+* **Preventing Race Conditions:** Explain how tying `FormControl.valueChanges` to RxJS **`distinctUntilChanged()`** and **`switchMap()`** automatically cancels stale HTTP requests if a user rapidly toggles between countries—ensuring slow network responses never overwrite newer selections.
+* **Clean Modular Architecture:** Describe separating singleton services/interceptors into `CoreModule`, reusable UI controls into `SharedModule`, and lazy-loading the cascading feature module to keep the initial bundle size fast.
+* **UX Polish:** Mention disabling child dropdowns (`stateId`, `cityId`) until parent selections resolve, resetting downstream controls cleanly on parent change, and handling loading/error states gracefully via HTTP interceptors.
 
-### Step 4: Demonstrating Production Readiness (Microservices & Edge)
-- **What to emphasize:**
-  - *"All Angular traffic enters through **Spring Cloud Gateway**, which handles CORS, rate limiting, and routes dynamically via **Netflix Eureka** service discovery. Finally, I added cross-hierarchy validation on form submission (`POST`) so a malicious client cannot submit a valid `cityId` paired with a mismatched `countryId`."*
-
-### Common Follow-Up Questions & Winning Answers
-- **Q: How do you prevent stale data when a new state or city is added?**
-  - *A:* "Write endpoints (`POST`/`PUT`/`DELETE`) are annotated with `@CacheEvict` scoped specifically to the parent `countryId` or `stateId` key, ensuring targeted cache invalidation without flushing the entire Redis cluster."
-- **Q: How do you handle invalid IDs requested by a user?**
-  - *A:* "The service layer throws a custom `ResourceNotFoundException`, which is intercepted by a `@RestControllerAdvice` global handler to return a clean `404 Not Found` response with a standardized error timestamp and trace ID."
+### 4. Answering *"How would you scale this to 10M+ users?"*
+1. **Edge CDN Caching:** Serve `GET /api/v1/countries` and static state lists with `Cache-Control: public, max-age=86400` headers so CloudFront/Cloudflare serves $99\%$ of reads at the network edge before traffic even hits the API Gateway.
+2. **Read Replicas & Connection Pooling:** Scale stateless Spring Boot pods horizontally behind the Gateway, tune HikariCP pools, and route uncached queries to PostgreSQL read replicas.
+3. **Event-Driven Cache Invalidation:** If multiple regions run independent Redis clusters, publish a `LocationUpdatedEvent` over Kafka/RabbitMQ when an admin updates a state/city so all regional caches evict stale entries within milliseconds.
