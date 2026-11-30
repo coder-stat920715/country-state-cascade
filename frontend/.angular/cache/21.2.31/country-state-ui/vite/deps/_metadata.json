@@ -1,0 +1,73 @@
+{
+  "hash": "d43828a3",
+  "configHash": "46ef83fa",
+  "lockfileHash": "84b58f74",
+  "browserHash": "95566336",
+  "optimized": {
+    "@angular/common/http": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "37d855cf",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "187cf3d0",
+      "needsInterop": false
+    },
+    "@angular/core/rxjs-interop": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
+      "file": "@angular_core_rxjs-interop.js",
+      "fileHash": "02bf1dcf",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "531638aa",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "b489a222",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "ec64b6ea",
+      "needsInterop": false
+    },
+    "zone.js": {
+      "src": "../../../../../../node_modules/zone.js/fesm2015/zone.js",
+      "file": "zone__js.js",
+      "fileHash": "7dd6282c",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "chunk-2SIAY5WR": {
+      "file": "chunk-2SIAY5WR.js"
+    },
+    "chunk-O3RIWE4S": {
+      "file": "chunk-O3RIWE4S.js"
+    },
+    "chunk-K2GITMJO": {
+      "file": "chunk-K2GITMJO.js"
+    },
+    "chunk-BSWONSKW": {
+      "file": "chunk-BSWONSKW.js"
+    },
+    "chunk-X2I574HC": {
+      "file": "chunk-X2I574HC.js"
+    },
+    "chunk-GEBJETWL": {
+      "file": "chunk-GEBJETWL.js"
+    },
+    "chunk-WDMUDEB6": {
+      "file": "chunk-WDMUDEB6.js"
+    }
+  }
+}

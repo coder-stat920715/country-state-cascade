@@ -1,0 +1,78 @@
+<main class="page-container">
+  <section class="form-card">
+    <header class="form-header">
+      <div class="eyebrow">CUSTOMER ONBOARDING</div>
+      <h1>Customer Address Details</h1>
+      <p>Select a country to load its states automatically.</p>
+    </header>
+
+    @if (successMessage()) {
+      <div class="alert success" role="status">{{ successMessage() }}</div>
+    }
+    @if (errorMessage()) {
+      <div class="alert error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="addressForm" (ngSubmit)="submitForm()">
+      <div class="form-group">
+        <label for="customerName">Customer name</label>
+        <input id="customerName" type="text" formControlName="customerName"
+               placeholder="Enter customer name" autocomplete="name">
+        @if (isInvalid('customerName')) {
+          <small>Customer name is required (maximum 100 characters).</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="addressLine">Address line</label>
+        <input id="addressLine" type="text" formControlName="addressLine"
+               placeholder="Street address" autocomplete="street-address">
+        @if (isInvalid('addressLine')) {
+          <small>Address is required (maximum 250 characters).</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="countryId">Country</label>
+        <select id="countryId" formControlName="countryId">
+          <option [ngValue]="null">-- Select country --</option>
+          @for (country of countries(); track country.id) {
+            <option [ngValue]="country.id">{{ country.name }}</option>
+          }
+        </select>
+        @if (loadingCountries()) {
+          <small class="muted">Loading countries…</small>
+        }
+        @if (isInvalid('countryId')) {
+          <small>Please select a country.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="stateId">State / Province</label>
+        <select id="stateId" formControlName="stateId">
+          <option [ngValue]="null">-- Select state --</option>
+          @for (state of states(); track state.id) {
+            <option [ngValue]="state.id">{{ state.name }}</option>
+          }
+        </select>
+        @if (loadingStates()) {
+          <small class="muted">Loading states…</small>
+        } @else if (addressForm.controls.countryId.value !== null && states().length === 0) {
+          <small class="muted">No states available for this country.</small>
+        }
+        @if (isInvalid('stateId')) {
+          <small>Please select a state.</small>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save address' }}
+        </button>
+        <button type="button" class="secondary" (click)="resetForm()">Reset</button>
+      </div>
+    </form>
+    <footer>Demo application · Angular 21 + Spring Boot</footer>
+  </section>
+</main>
